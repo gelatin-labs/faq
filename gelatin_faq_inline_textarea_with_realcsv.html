@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gelatin Labs — FAQ</title>
+<style>
+  :root{
+    --bg:#1b1b1b; --panel:#2a2a2a; --text:#f6f6f6; --muted:#c9c9c9;
+    --brand-yellow:#FFD400; --radius:18px; --shadow:0 10px 24px rgba(0,0,0,.2);
+    --gap:24px; --maxw:1200px;
+  }
+  html,body{background:var(--bg); color:var(--text); margin:0; padding:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; line-height:1.55;}
+  .gl-wrap{max-width:var(--maxw);margin:0 auto;padding:56px 20px;}
+  .gl-h1{font-size:clamp(28px,4vw,40px);margin:0 0 10px;}
+  .gl-sub{color:var(--muted);margin:0 0 24px;}
+
+  /* Buttons */
+  .gl-btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:12px 18px;border-radius:999px;background:var(--brand-yellow);
+    color:#111;font-weight:800;font-size:14px;letter-spacing:.02em;
+    text-transform:uppercase;border:0;cursor:pointer;
+    text-decoration:none !important;
+    transition:background .15s ease, color .15s ease, transform .08s ease, box-shadow .12s ease;
+    box-shadow:0 2px 0 rgba(0,0,0,.28); white-space:nowrap;
+  }
+  .gl-btn:hover,.gl-btn:focus{background:#000;color:#fff;transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+  .gl-btn--small{padding:8px 12px;font-size:12px}
+  .gl-btn--ghost{background:transparent;border:1.5px solid var(--brand-yellow);color:var(--brand-yellow)}
+  .gl-btn--ghost:hover{background:#000;border-color:#000;color:#fff}
+
+  /* Pills / Filters */
+  .gl-pills{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+  .gl-pill{
+    background:var(--brand-yellow);color:#111;border-radius:999px;padding:8px 14px;
+    font-weight:800;font-size:13px;text-decoration:none;border:0;display:inline-flex;
+    align-items:center;gap:8px; cursor:pointer;
+  }
+  .gl-pill:hover{background:#000;color:#fff}
+  .gl-pill.is-active{background:#000;color:#fff;outline:1px solid rgba(255,255,255,.06)}
+
+  /* Search */
+  .gl-search{display:flex;gap:10px;align-items:center; margin:16px 0 6px}
+  .gl-search input{flex:1; border-radius:999px;border:1px solid #3a3a3a;background:#111;color:#fff;padding:12px 16px;font-size:15px;outline:none;box-shadow:inset 0 0 0 1px transparent; transition:box-shadow .12s ease, border-color .12s ease}
+  .gl-search input:focus{border-color:#666; box-shadow:0 0 0 3px rgba(255,212,0,.18)}
+  .gl-search .gl-count{color:var(--muted); font-size:13px}
+
+  /* Sections */
+  .gl-section{scroll-margin-top:80px; margin-top:28px}
+  .gl-section .gl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px}
+  .gl-head h2{margin:0;font-size:clamp(18px,2.4vw,22px)}
+
+  /* Card Grid */
+  .gl-grid{display:grid;gap:14px;grid-template-columns:1fr}
+  @media(min-width:880px){.gl-grid{grid-template-columns:1fr 1fr;}}
+
+  /* Accordion */
+  details.gl-q{background:var(--panel); border-radius:14px; overflow:hidden; box-shadow:var(--shadow)}
+  details.gl-q[open]{outline:1px solid rgba(255,255,255,.06)}
+  summary.gl-q__sum{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px}
+  summary.gl-q__sum::-webkit-details-marker{display:none}
+  .gl-q__title{margin:0;flex:1;font-size:16px;color:#fff}
+
+  .gl-q__body{padding:4px 16px 16px;color:#eaeaea}
+  .gl-q__body p{margin:8px 0 0; font-size:15px; line-height:1.6}
+  .gl-q__body .korolev{font-family:"Korolev", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;}
+  .gl-q__body a{color:var(--brand-yellow); text-decoration:none; border-bottom:1px solid rgba(255,212,0,.35)}
+  .gl-q__body a:hover{color:#fff; border-bottom-color:#fff}
+  .gl-q__body strong{font-weight:800}
+  .gl-q__body em{font-style:italic}
+
+  /* Floating back to top */
+  .gl-fab{position:fixed;right:18px;bottom:18px;z-index:50}
+
+  /* Status text */
+  .gl-status{color:var(--muted); font-size:14px; margin-top:8px}
+</style>
+</head>
+<body>
+<a id="top"></a>
+<section class="gl-faq">
+  <div class="gl-wrap">
+    <header>
+      <h1 class="gl-h1">Frequently Asked Questions</h1>
+      <p class="gl-sub">Filter by category with the pills, or search anything.</p>
+
+      <nav class="gl-pills" id="glCatPills" role="tablist" aria-label="FAQ categories"></nav>
+
+      <div class="gl-search">
+        <input id="glSearch" type="search" placeholder="Search FAQs… (e.g., walk-ins, borders, APS, turnaround)" aria-label="Search FAQs" />
+        <button class="gl-btn gl-btn--ghost" id="glClear" type="button" style="display:none">Clear</button>
+        <span class="gl-count" id="glCount"></span>
+      </div>
+      <div class="gl-status" id="glStatus">Loading FAQs…</div>
+    </header>
+
+    <main id="glContent" aria-live="polite"></main>
+  </div>
+</section>
+
+<a class="gl-btn gl-fab" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top</a>
+
+<!-- CSV in a TEXTAREA so CMS won't touch it -->
+<textarea id="faq-csv" style="display:none;">category,order_in_category,question,answer,slug,redirects_from
+Start Here,1,What services do you offer?,"We develop, scan, and print 35mm, 110, 120/220, APS (Advantix), and large format film in C-41, Black+White, E-6 and ECN-2. We also process single‑use disposable cameras, and we can scan already-developed negatives.",what-services-do-you-offer,
+Start Here,2,Where can I drop off or visit you?,"NYC: 37 E 1st Street, New York, NY 10003 — Hours: Mon–Fri 11:00 AM–6:00 PM, Sat 12:00 PM–6:00 PM. Film processing available on‑site.
+NJ (Lab HQ): 515 Valley Street, Suite 160, Maplewood, NJ 07040 — Hours: Mon–Fri 10:00 AM–5:00 PM. Open to walk‑ins; no online order needed.",where-can-i-drop-off-or-visit-you,
+Start Here,3,How do I place an order?,"Order online from our site at https://gelatinlabs.com/product/film-services/, or walk in at our Maplewood, NJ or East Village, NYC locations during business hours. For walk-ins, you can drop off in‑store and we’ll get you set up with an order.",how-do-i-place-an-order,/freq/where-do-i-place-my-order/
+Ordering & Communication,1,How do I track my order?,You’ll get an email when we check in your film. You can also see live updates at status.gelatinlabs.com and reply to status@gelatinlabs.com with your order # for help.,how-do-i-track-my-order,/freq/how-can-i-check-the-status-of-my-order/
+Ordering & Communication,2,What’s the best way to contact you?,General questions: hello@gelatinlabs.com. Order updates: status@gelatinlabs.com. Prefer a quick call? Schedule at https://calendly.com/gelatinlabs/10-min-with-gelatin. Walk in at NJ or visit the NYC store during hours.,what-is-the-best-way-to-contact-you,
+Ordering & Communication,3,Can I get a return shipping label?,"Yes—order a label at https://gelatinlabs.com/product/mail-label/, and add your shipping info at checkout to receive a PDF to your email.",can-i-get-a-return-label,/freq/return-label/
+Ordering & Communication,4,Do you offer gift cards?,Yes. Gift cards are available at https://gelatinlabs.com/product/gelatinlabs-gift-card/ and can be redeemed at checkout.,do-you-offer-gift-cards,/freq/gift-card/
+"Shipping, Drop‑off & Packaging",1,Where do I ship film?,"We only receive shipments in NJ. Ship to: Gelatin Labs, 515 Valley Street, Suite 160, Maplewood, NJ 07040. Include your order # inside the package.",where-do-i-ship-film,/freq/address/
+"Shipping, Drop‑off & Packaging",2,How should I package film and what should I include?,"Use a padded mailer or box with cushioning. Write your order # on the outside and include it inside. If you purchased FAST PASS, write “FAST PASS” on the outside. Bubble mailers are preferred.",how-should-i-package-film,"/freq/packaging/, /freq/packing-film/"
+"Shipping, Drop‑off & Packaging",3,Will x‑rays during travel damage my film?,"High‑energy/CT scanners can fog film. When flying, request a hand‑check where possible. Ensure getting a hand-check especially for higher‑ISO and unprocessed film.",will-xrays-damage-my-film,/freq/xray/
+"Shipping, Drop‑off & Packaging",4,Which carrier do you use to ship my film/prints back?,We ship returns via USPS and email you tracking once it’s generated.,which-carrier-do-you-use,/freq/carrier/
+"Shipping, Drop‑off & Packaging",5,How will I know you received my film and when it ships back?,We email you when your package is checked in and when your order ships back (with USPS tracking). You can also check status anytime at status.gelatinlabs.com.,how-will-i-know-you-received-my-film,"/freq/tracking/, /freq/package-confirmation/"
+Turnaround & Quality,1,What are your typical turnaround times?,"Turnaround varies by service and volume. We’ll always prioritize quality over speed and keep status updated at status.gelatinlabs.com. If you’re on a deadline, we recommend adding Fast Pass to your order.",what-are-your-typical-turnaround-times,"/freq/dev-only2/, /freq/scan-turnaround/"
+Turnaround & Quality,2,Do you offer rush service?,Yes—choose Fast Pass when ordering. Schedule a call or email status@gelatinlabs.com with your order # and deadline; we’ll confirm what’s possible.,do-you-offer-rush,
+Turnaround & Quality,3,What happens if a roll is blank?,"We verify every roll. If a roll is completely blank, we follow our Blank Policy and make a note on your scan email — you’ll receive a store credit for the scans and prints of that roll. Contact status@gelatinlabs.com with your order # if you have any questions.",what-happens-if-a-roll-is-blank,/freq/blank-policy/
+Film Developing,1,What film types do you develop?,"We process C‑41 color negative, traditional black & white, E‑6 slide, and ECN-2. We work with 35mm,120/220, APS (Advantix), 110, and large format film.",what-film-types-do-you-develop,/freq/film-types/
+Film Developing,2,Can you develop expired film?,Yes. Results can vary and aren’t guaranteed with expired stocks.,can-you-develop-expired-film,/freq/expired/
+Film Developing,3,Can you push/pull my film?,"Yes—select push/pull during ordering for C-41, E-6, or black & white. Write on your film rolls the corresponding instructions.",can-you-push-pull,/freq/push-pull-color/
+Film Developing,4,Can you develop soaked or experimental rolls?,We do not accept any souped film.,can-you-develop-soaked-experimental,/freq/soaked-film/
+Film Developing,5,Do you develop APS (Advantix) film?,Yes. Select APS as your Film Type; results may vary due to the age of the format.,do-you-develop-aps,/freq/aps-dev/
+Film Developing,6,Do you develop Color Positive Slide film (E‑6)?,Yes—E‑6 is available. We hand‑load and use rotary processing for consistent results with a six-bath chemistry process.,do-you-develop-e6,/freq/slide-develop/
+Film Developing,7,Do you develop 120 medium format film?,"Yes—120/220 is supported for develop, scan, and print.",do-you-develop-120,/freq/120-developing/
+Film Developing,8,Do you cut and sleeve my film?,We maintain an uncut policy as our default. You can request cut+sleeve via our PrintFile handling option. Negatives are returned uncut and jarred to protect the full roll; contact sheet orders use PrintFile sleeves.,do-you-cut-and-sleeve,/freq/uncut/
+Scanning,1,What makes your scans special?,"We scan on pro Noritsu and Fujifilm lab scanners, and every roll goes through GelForm—our in-house scan process that calibrates color and brightness and sets a neutral, edit-ready starting point. Translation: smooth highlights, clear shadows, natural grain. When something needs extra care (mixed lighting, expired film, push/pull), our color team gives it a hands-on check. The result is clean, consistent scans with plenty of room to edit the way you like.",what-makes-your-scans-special,/freq/what-makes-a-gelatin-labs-film-scan-so-special/
+Scanning,2,"What scan options do you offer (resolution, delivery, timelines)?","We offer multiple resolutions (Standard/XL), deliver via email link, and post progress to your status page. See product pages for current specs and timing.",what-scan-options-do-you-offer,"/freq/scan-resolution/, /freq/scan-delivery/, /freq/scan-turnaround/"
+Scanning,3,Can you scan my already‑developed negatives?,"Yes—choose Scan Only and include details (format, cut/uncut) in your order.",can-you-scan-my-negatives,/freq/scan-only/
+Scanning,4,"Can you include borders, half‑frame, or panoramic?","Yes—for 35mm borders will be included partially with “The Fringe” GelForm, or fully with “The Spacely” GelForm. For 120 film, a slight border will be included for all GelForm. We also offer contact sheet scans that include the full frame with borders for all film types.",can-you-include-borders-half-pano,"/freq/film-borders/, /freq/half-pano-scanning/"
+Scanning,5,What equipment do you scan with?,"Our lab scanners include the Noritsu HS‑1800, Fujifilm Frontier SP-3000, and Fujifilm SP-500. We pair this with our color‑managed workflow, GelForm, for consistent output.",what-equipment-do-you-scan-with,/freq/equipment-scan/
+Scanning,6,How long do my download links remain accessible?,Download links remain accessible for at least 30 days from the day you receive them. Please save a local copy; we can’t guarantee retrieval after the retention window.,how-long-are-download-links-available,/freq/how-long-do-my-scans-remain-accessible-from-my-download-link/
+Printing,1,How do prints work (quantity and duplicates)?,"By default we print one of each selected image. If you want duplicates, choose to add multiple copies during ordering.",how-do-prints-work,/freq/how-many-prints/
+Printing,2,How do I mark rolls for prints?,Mark your camera/roll with a “P” or note your print preferences in the order. We’ll match prints to your selections.,how-do-i-mark-for-prints,/freq/markforprint/
+Printing,3,What equipment/paper do you print with?,We use professional dye‑sub printers and premium photo media for consistent color and longevity.,what-equipment-do-you-print-with,/freq/print-equipment/
+Returns & Policies,1,Do you return negatives?,Yes—negatives are returned with your order. Just choose the return shipping option at checkout.,do-you-return-negatives,/freq/return-negatives/
+Returns & Policies,2,What’s your policy for lost or damaged mail?,"If a shipment is lost or damaged in transit, we’ll guide you through the carrier claim process and help however we can. Contact status@gelatinlabs.com with your order #. If the package goes permanently missing, we will refund or provide store credit for the order associated.",lost-or-damaged-mail-policy,
+Returns & Policies,3,What’s your satisfaction or rescan policy?,"If something looks off in your scans or prints, reply to your delivery email or write status@gelatinlabs.com. We’ll review and rescan when appropriate until you are satisfied.",satisfaction-rescan-policy,
+Community,1,Are you on Instagram? Can you feature my work?,"Follow @gelatinlabs and tag #gelatinlabs. Keep an eye on our Stories, Reposts, and Client Gallery for features.",are-you-on-instagram,"/freq/instagram/, /freq/client-work-submission/"</textarea>
+
+<script>
+(function(){
+  // DOM & State
+  var $ = function(id){ return document.getElementById(id); };
+  var pills = $('glCatPills'), content = $('glContent'), statusEl = $('glStatus');
+  var search = $('glSearch'), clearBtn = $('glClear'), count = $('glCount');
+  var state = { term:'', data:{ categories:[] }, activeCat:'All' };
+
+  // Utility: safe string replace (all)
+  function replaceAll(str, search, repl){ return str.split(search).join(repl); }
+
+  // CSV Parser with smart quote support
+  function parseCSV(text){
+    if (!text) return [];
+    // Normalize line endings, normalize smart quotes to straight quotes
+    text = text.replace(/\r\n?|\n/g, '\n').replace(/[“”]/g, '"');
+
+    var rows = [];
+    var row = [], cur = '', inQuotes = false;
+    for (var i=0; i<text.length; i++){
+      var c = text[i], n = text[i+1];
+      if (inQuotes){
+        if (c === '"'){ if (n === '"'){ cur += '"'; i++; } else { inQuotes = false; } }
+        else { cur += c; }
+      } else {
+        if (c === '"'){ inQuotes = true; }
+        else if (c === ','){ row.push(cur); cur = ''; }
+        else if (c === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+        else { cur += c; }
+      }
+    }
+    if (cur.length || row.length){ row.push(cur); rows.push(row); }
+    if (!rows.length) return [];
+
+    var headersRaw = rows.shift();
+    var headers = headersRaw.map(function(h){ return (h||'').trim().toLowerCase().replace(/\s+/g,'_'); });
+
+    var idx = {
+      category: headers.indexOf('category'),
+      order: headers.indexOf('order_in_category'),
+      question: headers.indexOf('question'),
+      answer: headers.indexOf('answer')
+    };
+
+    return rows
+      .filter(function(r){ return r.some(function(cell){ return (cell||'').trim() !== ''; }); })
+      .map(function(r){
+        return {
+          category: idx.category>=0 ? (r[idx.category]||'').trim() : 'Misc',
+          order_in_category: parseInt(((idx.order>=0 ? r[idx.order] : '0')||'0'),10) || 0,
+          question: idx.question>=0 ? (r[idx.question]||'').trim() : '',
+          answer: idx.answer>=0 ? (r[idx.answer]||'').trim() : ''
+        };
+      })
+      .filter(function(x){ return x.question || x.answer; });
+  }
+
+  function toDataModel(rows){
+    var byCat = {};
+    rows.forEach(function(r){
+      var cat = r.category || 'Misc';
+      if(!byCat[cat]) byCat[cat] = [];
+      byCat[cat].push(r);
+    });
+    var categories = Object.keys(byCat).sort().map(function(cat){
+      var items = byCat[cat].slice().sort(function(a,b){
+        if (a.order_in_category !== b.order_in_category) return a.order_in_category - b.order_in_category;
+        return a.question.localeCompare(b.question);
+      });
+      return { category: cat, items: items };
+    });
+    return { categories: categories };
+  }
+
+  // Escaping & Rendering helpers
+  function escapeHTML(s){
+    return (s||'').replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]); });
+  }
+
+  function linkify(text){
+    // Build regex via constructor to avoid parser issues
+    var urlRe = new RegExp('((https?:\\/\\/)[^\\s)]+)(?![^<]*>)','gi');
+    var emailRe = new RegExp('([\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,})','g');
+    return text
+      .replace(urlRe, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+      .replace(emailRe, '<a href="mailto:$1">$1</a>');
+  }
+
+  var addrRe = new RegExp('^\s*(?=.*\b\d{1,6}\b)(?=.*\b(St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Ln|Lane|Dr|Drive|Way|Ct|Court|Suite|Ste|Fl|Floor)\b).{10,}$','i');
+  function linkifyAddressesMultiline(text){
+    return (text||'').split('\n').map(function(line){
+      if (addrRe.test(line)){
+        var enc = encodeURIComponent(line.trim());
+        var href = 'https://www.google.com/maps/search/?api=1&query=' + enc;
+        return '<a href="' + href + '" target="_blank" rel="noopener">' + escapeHTML(line) + '</a>';
+      }
+      return escapeHTML(line);
+    }).join('\n');
+  }
+
+  function applyMarkdownInline(text){
+    var boldRe = new RegExp('\*\*([^*]+)\*\*','g');
+    var italRe = new RegExp('\*([^*]+)\*','g');
+    return (text||'').replace(boldRe,'<strong>$1</strong>').replace(italRe,'<em>$1</em>');
+  }
+
+  function renderAnswer(raw){
+    var withAddr = linkifyAddressesMultiline(raw || '');
+    var withLinks = linkify(withAddr);
+    var styled = applyMarkdownInline(withLinks);
+    return styled.replace(/\n/g,'<br>');
+  }
+
+  function buildPills(){
+    pills.innerHTML = '';
+    function makePill(label){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'gl-pill' + (state.activeCat === label ? ' is-active':'');
+      btn.setAttribute('role','tab');
+      btn.setAttribute('aria-selected', state.activeCat === label ? 'true':'false');
+      btn.textContent = label;
+      btn.addEventListener('click', function(){
+        state.activeCat = label;
+        buildPills();
+        buildSections();
+        window.scrollTo({top:0, behavior:'smooth'});
+      });
+      return btn;
+    }
+    pills.appendChild(makePill('All'));
+    (state.data.categories||[]).forEach(function(c){ pills.appendChild(makePill(c.category)); });
+  }
+
+  function buildSections(){
+    content.innerHTML='';
+    var total = 0;
+    var cats = (state.activeCat === 'All')
+      ? (state.data.categories||[])
+      : (state.data.categories||[]).filter(function(c){ return c.category === state.activeCat; });
+
+    cats.forEach(function(c){
+      var sec = document.createElement('section');
+      sec.className = 'gl-section';
+
+      var head = document.createElement('div');
+      head.className = 'gl-head';
+      var h2 = document.createElement('h2');
+      h2.textContent = c.category;
+      head.appendChild(h2);
+
+      var topLink = document.createElement('a');
+      topLink.href = '#top';
+      topLink.className = 'gl-btn gl-btn--small gl-btn--ghost gl-top';
+      topLink.textContent = 'Top';
+      topLink.addEventListener('click', function(e){ e.preventDefault(); window.scrollTo({top:0,behavior:'smooth'}); });
+      head.appendChild(topLink);
+
+      sec.appendChild(head);
+
+      var grid = document.createElement('div');
+      grid.className = 'gl-grid';
+
+      (c.items||[]).forEach(function(item){
+        var q = (item.question||'').trim();
+        var a = (item.answer||'').trim();
+
+        var term = state.term.toLowerCase();
+        var hay = (q + ' ' + a).toLowerCase();
+        if (term && hay.indexOf(term) === -1) return;
+
+        var det = document.createElement('details');
+        det.className = 'gl-q';
+
+        var sum = document.createElement('summary');
+        sum.className = 'gl-q__sum';
+
+        var title = document.createElement('h3');
+        title.className = 'gl-q__title';
+        title.textContent = q;
+
+        sum.appendChild(title);
+
+        var body = document.createElement('div');
+        body.className = 'gl-q__body';
+        var p = document.createElement('p');
+        p.className = 'korolev';
+        p.innerHTML = renderAnswer(a);
+        body.appendChild(p);
+
+        det.appendChild(sum);
+        det.appendChild(body);
+        grid.appendChild(det);
+        total++;
+      });
+
+      sec.appendChild(grid);
+      content.appendChild(sec);
+    });
+
+    if(state.term){
+      count.textContent = total + ' result' + (total===1?'':'s') + (state.activeCat !== 'All' ? (' in ' + state.activeCat) : '');
+      clearBtn.style.display = 'inline-flex';
+    } else {
+      count.textContent = (state.activeCat !== 'All') ? (total + ' question' + (total===1?'':'s') + ' in ' + state.activeCat) : '';
+      clearBtn.style.display = 'none';
+    }
+  }
+
+  // Events
+  search.addEventListener('input', function(e){ state.term = e.target.value.trim(); buildSections(); });
+  clearBtn.addEventListener('click', function(){ search.value=''; state.term=''; buildSections(); });
+
+  // Init
+  function loadInlineCSV(){
+    var el = document.getElementById('faq-csv');
+    var csv = el ? (el.value || el.textContent || '') : '';
+    var rows = parseCSV(csv);
+    if(!rows.length){
+      statusEl.textContent = 'CSV is empty or failed to parse.';
+      return;
+    }
+    state.data = toDataModel(rows);
+    statusEl.textContent = '';
+    buildPills();
+    buildSections();
+  }
+
+  loadInlineCSV();
+})();
+</script>
+</body>
+</html>
